@@ -84,6 +84,48 @@ export function CodexShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // 內嵌於「大千AI百寶袋」iframe 時，偵測往下滑／往上滑，通知外層主站自動收合頂部橫幅釋放螢幕空間
+  useEffect(() => {
+    if (!embedMode) return;
+    let lastY = window.scrollY || 0;
+    let lastSent: boolean | null = null;
+    let rafId = 0;
+
+    const sendState = (collapsed: boolean) => {
+      if (lastSent === collapsed) return;
+      lastSent = collapsed;
+      try {
+        window.parent.postMessage({ type: "EMBED_SCROLL_STATE", collapsed }, "*");
+      } catch {
+        // 忽略跨域限制
+      }
+    };
+
+    // 切換分頁回到頂端時展開頂欄
+    sendState(false);
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const y = window.scrollY || 0;
+        const delta = y - lastY;
+        if (y > 32 && delta > 4) {
+          sendState(true);
+        } else if (y <= 16 || delta < -20) {
+          sendState(false);
+        }
+        lastY = y;
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [embedMode, pathname]);
+
   const toggleTheme = () => {
     const s = loadCodexSettings();
     const next = s.theme === "dark" ? "light" : "dark";

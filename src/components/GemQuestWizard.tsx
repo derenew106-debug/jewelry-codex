@@ -6,7 +6,6 @@ import Link from "next/link";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import {
   Camera,
-  Upload,
   CheckCircle2,
   XCircle,
   Clock,
@@ -40,7 +39,6 @@ import {
 import type { SpectrumMatchResult } from "@/lib/spectrum-matcher";
 import type { LotusVisualMatch } from "@/lib/lotus-vision-matcher";
 import {
-  compressImageFileToDataUrl,
   createEmptyCase,
   loadActiveCase,
   saveActiveCase,
@@ -113,8 +111,6 @@ export function GemQuestWizard() {
   const [copied, setCopied] = useState<boolean>(false);
   const [lightboxSrc, setLightboxSrc] = useState<{ title: string; src: string } | null>(null);
 
-  const camInputRef = useRef<HTMLInputElement>(null);
-  const albumInputRef = useRef<HTMLInputElement>(null);
   const autoAdvanceTimerRef = useRef<number | null>(null);
   const stepPillRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -507,16 +503,6 @@ export function GemQuestWizard() {
       }
       scheduleAutoAdvance(stepIdx, 300);
     }
-  };
-
-  const handleStepPhoto = async (stepId: string, file?: File) => {
-    if (!file) return;
-    const dataUrl = await compressImageFileToDataUrl(file, 900, 0.8);
-    updateCase((prev) => ({
-      ...prev,
-      stepPhotos: { ...prev.stepPhotos, [stepId]: dataUrl },
-    }));
-    flashToast("已保存本關儀器實拍照片！");
   };
 
   // 在 FTIR 關卡內直接套用內嵌拍譜比對結果，並自動進下一關
@@ -1487,101 +1473,43 @@ export function GemQuestWizard() {
                     </AnimatePresence>
                   </div>
 
-                  {/* === 儀器專屬拍照／自動比對輔助區 === */}
-                  {!isMicroStep && (
-                    <div className="border p-3.5 space-y-3" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
-                      <input
-                        ref={camInputRef}
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        onChange={(e) => {
-                          handleStepPhoto(currentStep.id, e.target.files?.[0]);
-                          e.target.value = "";
-                        }}
-                        className="hidden"
-                      />
-                      <input
-                        ref={albumInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => {
-                          handleStepPhoto(currentStep.id, e.target.files?.[0]);
-                          e.target.value = "";
-                        }}
-                        className="hidden"
-                      />
+                  {/* === 儀器專屬拍照自動比對區（僅保留具備自動比對能力的 FTIR 關卡；其餘無法比對儀器直接顯示標準圖譜卡片） === */}
+                  {isFtirStep && (
+                    <div className="border p-3 space-y-3" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() => setShowFtirDrawer((v) => !v)}
+                        className="codex-btn-primary w-full min-h-11 text-sm"
+                      >
+                        <Camera className="w-4 h-4" />
+                        <span>
+                          {showFtirDrawer ? "收合 FTIR 拍譜自動比對" : "拍 FTIR 螢幕／匯入檔自動判讀"}
+                        </span>
+                      </motion.button>
 
-                      {isFtirStep ? (
-                        <div className="space-y-3">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <motion.button
-                              type="button"
-                              whileTap={{ scale: 0.97 }}
-                              onClick={() => setShowFtirDrawer((v) => !v)}
-                              className="codex-btn-primary min-h-11 text-sm"
-                            >
-                              <Camera className="w-4 h-4" />
-                              <span>
-                                {showFtirDrawer ? "收合 FTIR 拍譜自動比對" : "拍 FTIR 螢幕／匯入檔自動判讀"}
-                              </span>
-                            </motion.button>
-                            <motion.button
-                              type="button"
-                              whileTap={{ scale: 0.97 }}
-                              onClick={() => camInputRef.current?.click()}
-                              className="codex-btn-outline min-h-11 text-sm"
-                            >
-                              <Upload className="w-4 h-4" />
-                              <span>僅拍儀器畫面留底</span>
-                            </motion.button>
-                          </div>
-
-                          <AnimatePresence initial={false}>
-                            {showFtirDrawer && (
-                              <motion.div
-                                key="ftir-drawer"
-                                variants={accordionVariants}
-                                initial="collapsed"
-                                animate="expanded"
-                                exit="collapsed"
-                                className="overflow-hidden"
-                              >
-                                <div className="pt-2 border-t" style={{ borderColor: "var(--border)" }}>
-                                  <InlineFtirCapture
-                                    gemFilter={sop.gemCategory}
-                                    defaultMode={currentStep.instrument.includes("反射") ? "reflectance" : "transmittance"}
-                                    onApplyMatchToStep={(m, photo) =>
-                                      handleApplyFtirToCurrentStep(currentStep.id, m, photo)
-                                    }
-                                  />
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      ) : (
-                        <div className="grid grid-cols-2 gap-2">
-                          <motion.button
-                            type="button"
-                            whileTap={{ scale: 0.97 }}
-                            onClick={() => camInputRef.current?.click()}
-                            className="codex-btn-primary min-h-11 text-xs sm:text-sm"
+                      <AnimatePresence initial={false}>
+                        {showFtirDrawer && (
+                          <motion.div
+                            key="ftir-drawer"
+                            variants={accordionVariants}
+                            initial="collapsed"
+                            animate="expanded"
+                            exit="collapsed"
+                            className="overflow-hidden"
                           >
-                            <Camera className="w-4 h-4" />
-                            <span>拍{currentStep.instrument.split(" ")[0]}螢幕</span>
-                          </motion.button>
-                          <motion.button
-                            type="button"
-                            whileTap={{ scale: 0.97 }}
-                            onClick={() => albumInputRef.current?.click()}
-                            className="codex-btn-outline min-h-11 text-xs sm:text-sm"
-                          >
-                            <Upload className="w-4 h-4" />
-                            <span>相簿選截圖</span>
-                          </motion.button>
-                        </div>
-                      )}
+                            <div className="pt-2 border-t" style={{ borderColor: "var(--border)" }}>
+                              <InlineFtirCapture
+                                gemFilter={sop.gemCategory}
+                                defaultMode={currentStep.instrument.includes("反射") ? "reflectance" : "transmittance"}
+                                onApplyMatchToStep={(m, photo) =>
+                                  handleApplyFtirToCurrentStep(currentStep.id, m, photo)
+                                }
+                              />
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
 
                       {ftirSummary && (
                         <div className="codex-panel p-2.5 text-xs flex items-center justify-between gap-2">
@@ -1608,13 +1536,13 @@ export function GemQuestWizard() {
                             className="w-28 h-20 border bg-black shrink-0 overflow-hidden relative cursor-pointer"
                             style={{ borderColor: "var(--border-strong)" }}
                           >
-                            <img src={stepPhoto} alt="儀器實拍" className="w-full h-full object-contain" />
+                            <img src={stepPhoto} alt="FTIR 實拍" className="w-full h-full object-contain" />
                             <span className="absolute bottom-1 right-1 bg-black/75 text-white text-[10px] px-1 inline-flex items-center gap-0.5">
                               <Eye className="w-2.5 h-2.5" /> 放大
                             </span>
                           </button>
                           <div className="text-xs space-y-1 flex-1">
-                            <div className="font-bold">已保存本關實拍照片</div>
+                            <div className="font-bold">已保存 FTIR 比對實拍照片</div>
                             <button
                               type="button"
                               onClick={() =>

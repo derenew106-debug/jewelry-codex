@@ -909,12 +909,12 @@ function ChecklistInner() {
                     </div>
                   )}
 
-                  {/* 本關拍照留底 ＋ FTIR 快速免 Key 自動對比列 */}
-                  {!isMicroStep && (
+                  {/* 僅 FTIR 關卡顯示拍譜／匯入檔自動對比列（其餘無法對比儀器直接點選圖譜卡片，顯微關卡另有專屬多張比對器） */}
+                  {isFtirStep && (
                     <div className="border p-3 space-y-2.5" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
                       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
                         <span className="text-xs font-bold">
-                          本關拍照輔助與實測留底（{step.instrument}）
+                          FTIR 拍譜／匯入檔自動比對（{step.instrument}）
                         </span>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <input
@@ -942,43 +942,24 @@ function ChecklistInner() {
                             }}
                             className="hidden"
                           />
-                          <button
-                            type="button"
-                            onClick={() => camInputRefs.current[step.id]?.click()}
+                          <Link
+                            href={`/analyze?tab=photo&gem=${sop.gemCategory}&stepId=${step.id}`}
                             className="codex-btn-primary !py-1 !px-2.5 text-xs"
                           >
-                            <Camera className="w-3.5 h-3.5" /> 拍儀器螢幕
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => fileInputRefs.current[step.id]?.click()}
-                            className="codex-btn-outline !py-1 !px-2.5 text-xs"
-                          >
-                            <Upload className="w-3.5 h-3.5" /> 上傳截圖
-                          </button>
-
-                          {isFtirStep && (
-                            <>
-                              <label className="codex-btn-outline !py-1 !px-2.5 text-xs cursor-pointer">
-                                <FileSpreadsheet className="w-3.5 h-3.5" /> 匯入 .csv/.dpt 自動比對
-                                <input
-                                  type="file"
-                                  accept=".csv,.txt,.dpt,.asc"
-                                  onChange={(e) => {
-                                    handleStepCsvMatch(step.id, step.instrument, e.target.files?.[0]);
-                                    e.target.value = "";
-                                  }}
-                                  className="hidden"
-                                />
-                              </label>
-                              <Link
-                                href={`/analyze?tab=photo&gem=${sop.gemCategory}&stepId=${step.id}`}
-                                className="codex-btn-outline !py-1 !px-2.5 text-xs"
-                              >
-                                <Activity className="w-3.5 h-3.5" /> 翻拍兩點抽曲線比對 →
-                              </Link>
-                            </>
-                          )}
+                            <Camera className="w-3.5 h-3.5" /> 拍 FTIR 螢幕自動比對 →
+                          </Link>
+                          <label className="codex-btn-outline !py-1 !px-2.5 text-xs cursor-pointer">
+                            <FileSpreadsheet className="w-3.5 h-3.5" /> 匯入 .csv/.dpt 自動比對
+                            <input
+                              type="file"
+                              accept=".csv,.txt,.dpt,.asc"
+                              onChange={(e) => {
+                                handleStepCsvMatch(step.id, step.instrument, e.target.files?.[0]);
+                                e.target.value = "";
+                              }}
+                              className="hidden"
+                            />
+                          </label>
                         </div>
                       </div>
 
