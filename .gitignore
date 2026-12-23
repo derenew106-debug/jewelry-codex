@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js build outputs
+.next/
+out/
+build/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+.env*.local
+
+# Temporary test outputs & local offline scraper caches (NOT needed for web app)
+scripts/*.tmp
+scripts/*-cache/
+scripts/master-catalog.json
+scripts/blind-test-*.json
