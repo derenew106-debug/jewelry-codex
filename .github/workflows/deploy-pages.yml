@@ -36,6 +36,11 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: "/jewelry-codex"
         run: npx next build
 
+      - name: 啟用並設定 GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
       - name: 上傳 GitHub Pages 產出
         uses: actions/upload-pages-artifact@v3
         with:
