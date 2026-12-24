@@ -29,6 +29,8 @@ import {
   ListChecks,
   Compass,
   Play,
+  Gem,
+  CircleDot,
 } from "lucide-react";
 import { ANTI_OVERSIGHT_SOPS } from "@/data/sops";
 import {
@@ -67,23 +69,25 @@ import type { BranchId, GemCategoryId } from "@/types/codex";
 
 type QuestStage = "start" | "unknown_ftir" | "step" | "verdict";
 
-/** 開局九宮格友善名稱與視覺色點（對應 9 套權威防漏 SOP） */
+/** 開局寶石大圖示卡片設定（含高對比寶石主色與柔和底色） */
 const GEM_QUEST_CARDS: Array<{
   sopId: string;
   shortName: string;
   subLabel: string;
   dotColor: string;
+  bgTint: string;
+  isPearl?: boolean;
 }> = [
-  { sopId: "sop-diamond-colorless", shortName: "無色鑽石", subLabel: "防 HPHT 改色 / CVD", dotColor: "#94a3b8" },
-  { sopId: "sop-diamond-fancy", shortName: "彩色鑽石", subLabel: "防輻照退火 / 改色", dotColor: "#eab308" },
-  { sopId: "sop-ruby", shortName: "紅寶石", subLabel: "無燒 / 低溫燒 / 鉛玻璃", dotColor: "#dc2626" },
-  { sopId: "sop-sapphire", shortName: "藍寶石・帕帕拉夏", subLabel: "無燒 / HPHT / Be 擴散", dotColor: "#2563eb" },
-  { sopId: "sop-emerald", shortName: "祖母綠", subLabel: "無油 / 雪松油 / 環氧膠", dotColor: "#16a34a" },
-  { sopId: "sop-jadeite", shortName: "翡翠", subLabel: "A 貨 / B 貨 / C 貨 / 仿品", dotColor: "#059669" },
-  { sopId: "sop-spinel", shortName: "尖晶石", subLabel: "405 FWHM 查熱處理", dotColor: "#e11d48" },
-  { sopId: "sop-paraiba", shortName: "帕拉伊巴碧璽", subLabel: "驗 Cu 銅 / 攔截磷灰石", dotColor: "#06b6d4" },
-  { sopId: "sop-alexandrite", shortName: "亞歷山大石", subLabel: "防合成 / 變色剛玉", dotColor: "#7c3aed" },
-  { sopId: "sop-pearl", shortName: "珍珠＆有機寶石", subLabel: "海水淡水 / 染色 / 象牙", dotColor: "#d97706" },
+  { sopId: "sop-diamond-colorless", shortName: "無色鑽石", subLabel: "防 HPHT 改色 / CVD", dotColor: "#475569", bgTint: "rgba(148, 163, 184, 0.18)" },
+  { sopId: "sop-diamond-fancy", shortName: "彩色鑽石", subLabel: "防輻照退火 / 改色", dotColor: "#ca8a04", bgTint: "rgba(234, 179, 8, 0.18)" },
+  { sopId: "sop-ruby", shortName: "紅寶石", subLabel: "無燒 / 低溫燒 / 鉛玻璃", dotColor: "#dc2626", bgTint: "rgba(220, 38, 38, 0.14)" },
+  { sopId: "sop-sapphire", shortName: "藍寶石・帕帕拉夏", subLabel: "無燒 / HPHT / Be 擴散", dotColor: "#2563eb", bgTint: "rgba(37, 99, 235, 0.14)" },
+  { sopId: "sop-emerald", shortName: "祖母綠", subLabel: "無油 / 雪松油 / 環氧膠", dotColor: "#16a34a", bgTint: "rgba(22, 163, 74, 0.14)" },
+  { sopId: "sop-jadeite", shortName: "翡翠", subLabel: "A 貨 / B 貨 / C 貨 / 仿品", dotColor: "#059669", bgTint: "rgba(5, 150, 105, 0.15)" },
+  { sopId: "sop-spinel", shortName: "尖晶石", subLabel: "405 FWHM 查熱處理", dotColor: "#e11d48", bgTint: "rgba(225, 29, 72, 0.14)" },
+  { sopId: "sop-paraiba", shortName: "帕拉伊巴碧璽", subLabel: "驗 Cu 銅 / 攔截磷灰石", dotColor: "#0891b2", bgTint: "rgba(6, 182, 212, 0.16)" },
+  { sopId: "sop-alexandrite", shortName: "亞歷山大石", subLabel: "防合成 / 變色剛玉", dotColor: "#7c3aed", bgTint: "rgba(124, 58, 237, 0.15)" },
+  { sopId: "sop-pearl", shortName: "珍珠＆有機寶石", subLabel: "海水淡水 / 染色 / 象牙", dotColor: "#d97706", bgTint: "rgba(217, 119, 6, 0.16)", isPearl: true },
 ];
 
 export function GemQuestWizard() {
@@ -656,7 +660,11 @@ export function GemQuestWizard() {
   const currentStepState = currentStep ? caseData.stepDecisions[currentStep.id] || "pending" : "pending";
 
   return (
-    <div className="w-full max-w-3xl min-w-0 mx-auto space-y-3.5 sm:space-y-4 pb-20 lg:pb-8 overflow-x-clip">
+    <div
+      className={`w-full max-w-3xl min-w-0 mx-auto space-y-3.5 sm:space-y-4 overflow-x-clip ${
+        stage === "step" ? "pb-40 lg:pb-12" : "pb-8 lg:pb-8"
+      }`}
+    >
       {/* 輕量浮動提示條（彈簧由上方柔和滑入） */}
       <AnimatePresence>
         {toastMsg && (
@@ -692,21 +700,25 @@ export function GemQuestWizard() {
           exit="exit"
           className="space-y-4"
         >
-          {/* 頂部精簡品牌導言 */}
-          <section className="codex-card p-4 sm:p-5 space-y-2">
+          {/* 頂部精簡品牌導言（節省首屏垂直高度，把版面留給大按鈕與大圖示寶石卡） */}
+          <section className="codex-card p-3.5 sm:p-5 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="codex-badge codex-badge-success !text-[11px]">
-                手機單手破關模式 · 免 API Key
+              <span className="codex-badge codex-badge-success !text-xs">
+                手機單手破關 · 免 API Key
               </span>
-              <Link href="/codex" className="text-xs font-semibold underline" style={{ color: "var(--muted)" }}>
-                查 6 大儀器專論 →
+              <Link
+                href="/codex"
+                className="text-xs sm:text-sm font-bold underline py-1 px-1"
+                style={{ color: "var(--muted)" }}
+              >
+                6 大儀器專論 →
               </Link>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
               開始珠寶防漏破關鑑定
             </h1>
             <p className="text-xs sm:text-sm leading-relaxed" style={{ color: "var(--text-soft)" }}>
-              選好分店與寶石後，系統會只列出<strong>本店實際擁有的儀器</strong>並一步步引導檢核；若一開始不確定品項，也能直接拍 <strong>FTIR 圖譜</strong> 讓系統協助判斷。
+              選好分店與寶石，系統只顯示本店現有儀器並一步步防漏檢核；不確定品項可直接拍 <strong>FTIR</strong> 定種。
             </p>
           </section>
 
@@ -727,15 +739,15 @@ export function GemQuestWizard() {
                 borderLeftColor: "var(--text)",
               }}
             >
-              <div className="space-y-0.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--muted)" }}>
+              <div className="space-y-1">
+                <div className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--muted)" }}>
                   尚有進行中之鑑定案件
                 </div>
-                <div className="font-bold text-base">
+                <div className="font-extrabold text-base sm:text-lg">
                   {currentCardMeta?.shortName || sop.title}
                   {caseData.caseNo ? ` · #${caseData.caseNo}` : ""}
                 </div>
-                <div className="text-xs" style={{ color: "var(--muted)" }}>
+                <div className="text-xs sm:text-sm" style={{ color: "var(--muted)" }}>
                   已完成 {verdict.completedSteps}/{verdict.totalSteps} 關（通過 {verdict.passCount} · 紅旗 {verdict.redflagCount} · 證據 {caseData.instrumentSignals.length} 項）
                 </div>
               </div>
@@ -744,16 +756,16 @@ export function GemQuestWizard() {
                   type="button"
                   whileTap={{ scale: 0.96 }}
                   onClick={resumeActiveQuest}
-                  className="codex-btn-primary min-h-11 flex-1 sm:flex-initial text-sm"
+                  className="codex-btn-primary min-h-[50px] flex-1 sm:flex-initial text-base"
                 >
-                  <Play className="w-4 h-4" />
+                  <Play className="w-5 h-5" />
                   <span>繼續破關</span>
                 </motion.button>
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.96 }}
                   onClick={goToVerdict}
-                  className="codex-btn-outline min-h-11 text-xs"
+                  className="codex-btn-outline min-h-[50px] text-sm"
                 >
                   看機率
                 </motion.button>
@@ -761,10 +773,11 @@ export function GemQuestWizard() {
                   type="button"
                   whileTap={{ scale: 0.94 }}
                   onClick={resetAll}
-                  className="codex-btn-outline min-h-11 !px-2.5 text-xs"
+                  className="codex-btn-outline min-h-[50px] min-w-[50px] !px-3 text-sm"
                   title="清空重來"
+                  aria-label="清空重來"
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <RotateCcw className="w-5 h-5" />
                 </motion.button>
               </div>
             </section>
@@ -775,43 +788,41 @@ export function GemQuestWizard() {
             className="codex-card p-4 sm:p-5 space-y-3"
             style={{ borderLeftWidth: "4px", borderLeftColor: "var(--info)" }}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="space-y-1">
-                <span className="codex-badge codex-badge-info !text-[11px]">
-                  路徑 1 · 未知寶石起手
-                </span>
-                <h2 className="text-base sm:text-lg font-bold">
-                  不確定是什麼寶石？直接拍 FTIR 圖譜幫我判斷
-                </h2>
-                <p className="text-xs sm:text-sm" style={{ color: "var(--text-soft)" }}>
-                  拍下 FTIR 螢幕（或匯入 .csv/.dpt），系統立刻與 98 張權威標準譜比對、算出最可能寶石機率，點一下自動帶入該寶石的後續破關 SOP！
-                </p>
-              </div>
+            <div className="space-y-1">
+              <span className="codex-badge codex-badge-info !text-xs">
+                路徑 1 · 未知寶石起手
+              </span>
+              <h2 className="text-base sm:text-lg font-extrabold">
+                不確定品項？拍 FTIR 圖譜幫我判斷
+              </h2>
+              <p className="text-xs sm:text-sm leading-relaxed" style={{ color: "var(--text-soft)" }}>
+                拍下 FTIR 螢幕（或匯入 .csv/.dpt），立刻比對 98 張標準譜並自動帶入該寶石的破關 SOP。
+              </p>
             </div>
             <motion.button
               type="button"
               whileTap={{ scale: 0.975 }}
               onClick={goToUnknownFtir}
-              className="codex-btn-primary w-full min-h-12 text-sm sm:text-base"
+              className="codex-btn-primary w-full min-h-[58px] text-base font-bold"
             >
-              <Camera className="w-5 h-5" />
-              <span>拍攝／上傳 FTIR 圖譜，由系統協助判斷</span>
-              <ArrowRight className="w-4 h-4" />
+              <Camera className="w-6 h-6 shrink-0" />
+              <span>拍攝／上傳 FTIR 圖譜自動判斷</span>
+              <ArrowRight className="w-5 h-5 shrink-0" />
             </motion.button>
           </section>
 
-          {/* 路徑 A：已知／初步認定寶石 → 大按鈕卡片九宮格直接破關 */}
+          {/* 路徑 A：已知／初步認定寶石 → 大圖示、大按鈕卡片直接破關 */}
           <section className="codex-card p-4 sm:p-5 space-y-3.5">
             <div className="space-y-1">
-              <span className="codex-badge !text-[11px]">
+              <span className="codex-badge !text-xs">
                 路徑 2 · 已知或宣稱品項起手
               </span>
-              <h2 className="text-base sm:text-lg font-bold">
-                選擇您認定的寶石，開始逐關破關排查
+              <h2 className="text-base sm:text-lg font-extrabold">
+                點選寶石開始逐關破關排查
               </h2>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {GEM_QUEST_CARDS.map((card, cardIdx) => {
                 const rawSop = ANTI_OVERSIGHT_SOPS.find((s) => s.id === card.sopId);
                 const stepCount = rawSop ? buildBranchAwareSop(rawSop, branchId).sop.steps.length : 0;
@@ -822,26 +833,43 @@ export function GemQuestWizard() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ ...QUEST_SPRING, delay: cardIdx * 0.022 }}
-                    whileTap={{ scale: 0.965 }}
+                    whileTap={{ scale: 0.96 }}
                     onClick={() => startQuestWithSop(card.sopId)}
-                    className="text-left p-3.5 border transition-colors cursor-pointer flex flex-col justify-between gap-2 min-h-[96px]"
+                    className="text-left p-3.5 sm:p-4 border transition-colors cursor-pointer flex flex-col justify-between gap-2.5 min-h-[126px] active:opacity-85"
                     style={{
                       background: "var(--surface)",
                       borderColor: "var(--border-strong)",
                     }}
                   >
-                    <div className="flex items-center justify-between gap-1.5">
+                    <div className="flex items-start justify-between gap-2">
                       <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ background: card.dotColor }}
-                      />
-                      <span className="text-[11px] font-mono font-bold" style={{ color: "var(--muted)" }}>
-                        共 {stepCount} 關
+                        className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border"
+                        style={{
+                          background: card.bgTint,
+                          borderColor: card.dotColor,
+                          color: card.dotColor,
+                        }}
+                      >
+                        {card.isPearl ? (
+                          <CircleDot className="w-6 h-6" strokeWidth={2.2} />
+                        ) : (
+                          <Gem className="w-6 h-6" strokeWidth={2.1} />
+                        )}
+                      </span>
+                      <span
+                        className="text-xs font-mono font-bold px-2 py-0.5 border"
+                        style={{
+                          color: "var(--text-soft)",
+                          background: "var(--surface-2)",
+                          borderColor: "var(--border)",
+                        }}
+                      >
+                        {stepCount} 關
                       </span>
                     </div>
                     <div>
-                      <div className="font-bold text-[15px] leading-snug">{card.shortName}</div>
-                      <div className="text-[11px] mt-0.5 leading-snug" style={{ color: "var(--muted)" }}>
+                      <div className="font-extrabold text-base leading-snug">{card.shortName}</div>
+                      <div className="text-xs mt-0.5 leading-snug" style={{ color: "var(--muted)" }}>
                         {card.subLabel}
                       </div>
                     </div>
@@ -855,11 +883,11 @@ export function GemQuestWizard() {
               <button
                 type="button"
                 onClick={() => setShowCaseMeta((v) => !v)}
-                className="text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                className="min-h-[42px] text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer"
                 style={{ color: "var(--muted)" }}
               >
-                {showCaseMeta ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                <span>選填合約單號、鑑定師姓名或宣稱備註（進關後亦可隨時補填）</span>
+                {showCaseMeta ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
+                <span>選填合約單號、鑑定師或備註（進關後亦可補填）</span>
               </button>
               <AnimatePresence initial={false}>
                 {showCaseMeta && (
@@ -918,12 +946,12 @@ export function GemQuestWizard() {
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={goToStart}
-              className="codex-btn-outline !py-2 !px-3 text-xs"
+              className="codex-btn-outline !min-h-[44px] !px-3.5 text-sm"
             >
-              <ArrowLeft className="w-4 h-4" /> 返回開局重選
+              <ArrowLeft className="w-4 h-4" /> 返回重選
             </motion.button>
-            <span className="codex-badge codex-badge-info !text-[11px]">
-              全法典 98 張光譜自動比對
+            <span className="codex-badge codex-badge-info !text-xs">
+              98 張光譜自動比對
             </span>
           </div>
 
@@ -963,21 +991,21 @@ export function GemQuestWizard() {
           {/* 頂部：品項標頭 ＋ 絲滑進度條 ＋ 液態滑塊關卡膠囊列（切關不閃動） */}
           <section className="codex-card p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.95 }}
                   onClick={goToStart}
-                  className="codex-btn-outline !py-1.5 !px-2.5 text-xs shrink-0"
+                  className="codex-btn-outline !min-h-[44px] !px-3 text-sm shrink-0"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" /> 換寶石
+                  <ArrowLeft className="w-4 h-4" /> 換寶石
                 </motion.button>
                 <div className="min-w-0">
-                  <div className="font-bold text-sm sm:text-base truncate">
+                  <div className="font-extrabold text-base truncate">
                     {currentCardMeta?.shortName || sop.title}
                   </div>
-                  <div className="text-[11px]" style={{ color: "var(--muted)" }}>
-                    已完成 {verdict.completedSteps}/{verdict.totalSteps} 關 · 累積 {caseData.instrumentSignals.length} 項證據
+                  <div className="text-xs" style={{ color: "var(--muted)" }}>
+                    已完成 {verdict.completedSteps}/{verdict.totalSteps} 關 · {caseData.instrumentSignals.length} 項證據
                   </div>
                 </div>
               </div>
@@ -986,9 +1014,9 @@ export function GemQuestWizard() {
                 type="button"
                 whileTap={{ scale: 0.95 }}
                 onClick={goToVerdict}
-                className="codex-btn-outline !py-1.5 !px-2.5 text-xs shrink-0"
+                className="codex-btn-outline !min-h-[44px] !px-3 text-sm shrink-0"
               >
-                <Compass className="w-3.5 h-3.5" />
+                <Compass className="w-4 h-4" />
                 <span>看機率</span>
               </motion.button>
             </div>
@@ -1011,9 +1039,9 @@ export function GemQuestWizard() {
               />
             </div>
 
-            {/* 橫向可滑動關卡節點條（含 layoutId 液態跟隨滑塊＋自動捲到中央） */}
+            {/* 橫向可滑動關卡節點條（含大觸控區＋layoutId 液態滑塊＋自動捲到中央） */}
             <LayoutGroup id="quest-step-pills">
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                 {sop.steps.map((st, idx) => {
                   const d = caseData.stepDecisions[st.id] || "pending";
                   const isCurrent = idx === stepIdx;
@@ -1025,7 +1053,7 @@ export function GemQuestWizard() {
                       }}
                       type="button"
                       onClick={() => goToStep(idx)}
-                      className="relative px-2.5 py-1.5 border text-xs font-bold shrink-0 inline-flex items-center gap-1 cursor-pointer transition-colors overflow-hidden"
+                      className="relative min-h-[42px] px-3.5 py-2 border text-[13px] font-bold shrink-0 inline-flex items-center gap-1.5 cursor-pointer transition-colors overflow-hidden"
                       style={{
                         background: isCurrent
                           ? "transparent"
@@ -1064,7 +1092,7 @@ export function GemQuestWizard() {
                           style={{ background: "var(--primary-bg)" }}
                         />
                       )}
-                      <span className="relative z-10 inline-flex items-center gap-1">
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
                         <span>{st.order}.</span>
                         <span>
                           {st.instrument
@@ -1077,9 +1105,9 @@ export function GemQuestWizard() {
                             .replace(" 濾色鏡", "")
                             .replace("/光學", "")}
                         </span>
-                        {d === "pass" && <CheckCircle2 className="w-3 h-3" />}
-                        {d === "redflag" && <XCircle className="w-3 h-3" />}
-                        {d === "need_retest" && <Clock className="w-3 h-3" />}
+                        {d === "pass" && <CheckCircle2 className="w-4 h-4" />}
+                        {d === "redflag" && <XCircle className="w-4 h-4" />}
+                        {d === "need_retest" && <Clock className="w-4 h-4" />}
                       </span>
                     </button>
                   );
@@ -1087,14 +1115,14 @@ export function GemQuestWizard() {
                 <button
                   type="button"
                   onClick={goToVerdict}
-                  className="px-2.5 py-1.5 border text-xs font-bold shrink-0 inline-flex items-center gap-1 cursor-pointer"
+                  className="min-h-[42px] px-3.5 py-2 border text-[13px] font-bold shrink-0 inline-flex items-center gap-1.5 cursor-pointer"
                   style={{
                     background: "var(--surface-2)",
                     borderColor: "var(--border-strong)",
                     color: "var(--text)",
                   }}
                 >
-                  <ShieldCheck className="w-3 h-3" /> 結算
+                  <ShieldCheck className="w-4 h-4" /> 結算
                 </button>
               </div>
             </LayoutGroup>
@@ -1404,11 +1432,11 @@ export function GemQuestWizard() {
                       <button
                         type="button"
                         onClick={() => setShowGuide((v) => !v)}
-                        className="codex-btn-outline !py-1 !px-2.5 text-xs"
+                        className="codex-btn-outline !min-h-[44px] !px-3.5 text-sm"
                       >
-                        <BookOpen className="w-3.5 h-3.5" />
+                        <BookOpen className="w-4 h-4" />
                         <span>{showGuide ? "收合標準" : "怎麼測 / 紅旗標準"}</span>
-                        {showGuide ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                        {showGuide ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                       </button>
                     </div>
 
@@ -1480,9 +1508,9 @@ export function GemQuestWizard() {
                         type="button"
                         whileTap={{ scale: 0.97 }}
                         onClick={() => setShowFtirDrawer((v) => !v)}
-                        className="codex-btn-primary w-full min-h-11 text-sm"
+                        className="codex-btn-primary w-full min-h-[54px] text-base font-bold"
                       >
-                        <Camera className="w-4 h-4" />
+                        <Camera className="w-5 h-5" />
                         <span>
                           {showFtirDrawer ? "收合 FTIR 拍譜自動比對" : "拍 FTIR 螢幕／匯入檔自動判讀"}
                         </span>
@@ -1637,52 +1665,52 @@ export function GemQuestWizard() {
                     </div>
                   )}
 
-                  {/* 本關手動三態判定 ＋ 備註（點選任一判定皆自動進入下一關） */}
-                  <div className="pt-3 border-t space-y-2.5" style={{ borderColor: "var(--border)" }}>
-                    <div className="text-xs font-bold" style={{ color: "var(--muted)" }}>
-                      本關結論判定（點選「通過 / 待補測 / 紅旗異常」後自動滑進下一關）：
+                  {/* 本關手動三態判定 ＋ 備註（68px 大圖示觸控方塊，單手拇指盲按不誤觸） */}
+                  <div className="pt-3.5 border-t space-y-3" style={{ borderColor: "var(--border)" }}>
+                    <div className="text-xs sm:text-sm font-bold" style={{ color: "var(--muted)" }}>
+                      本關結論判定（點選後自動滑進下一關）：
                     </div>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 gap-2.5">
                       <motion.button
                         type="button"
                         whileTap={{ scale: 0.95 }}
                         onClick={() => setStepDecision(currentStep.id, "pass")}
-                        className="min-h-11 px-2 text-xs sm:text-sm font-bold border inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                        className="min-h-[68px] px-2 py-2.5 text-sm sm:text-base font-extrabold border flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors"
                         style={{
                           background: currentStepState === "pass" ? "var(--success)" : "var(--surface)",
                           color: currentStepState === "pass" ? "#ffffff" : "var(--success)",
                           borderColor: "var(--success-border)",
                         }}
                       >
-                        <CheckCircle2 className="w-4 h-4" />
+                        <CheckCircle2 className="w-6 h-6" strokeWidth={2.2} />
                         <span>通過</span>
                       </motion.button>
                       <motion.button
                         type="button"
                         whileTap={{ scale: 0.95 }}
                         onClick={() => setStepDecision(currentStep.id, "need_retest")}
-                        className="min-h-11 px-2 text-xs sm:text-sm font-bold border inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                        className="min-h-[68px] px-2 py-2.5 text-sm sm:text-base font-extrabold border flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors"
                         style={{
                           background: currentStepState === "need_retest" ? "var(--warn)" : "var(--surface)",
                           color: currentStepState === "need_retest" ? "#ffffff" : "var(--warn)",
                           borderColor: "var(--warn-border)",
                         }}
                       >
-                        <Clock className="w-4 h-4" />
+                        <Clock className="w-6 h-6" strokeWidth={2.2} />
                         <span>待補測</span>
                       </motion.button>
                       <motion.button
                         type="button"
                         whileTap={{ scale: 0.95 }}
                         onClick={() => setStepDecision(currentStep.id, "redflag")}
-                        className="min-h-11 px-2 text-xs sm:text-sm font-bold border inline-flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                        className="min-h-[68px] px-2 py-2.5 text-sm sm:text-base font-extrabold border flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors"
                         style={{
                           background: currentStepState === "redflag" ? "var(--danger)" : "var(--surface)",
                           color: currentStepState === "redflag" ? "#ffffff" : "var(--danger)",
                           borderColor: "var(--danger-border)",
                         }}
                       >
-                        <XCircle className="w-4 h-4" />
+                        <XCircle className="w-6 h-6" strokeWidth={2.2} />
                         <span>紅旗異常</span>
                       </motion.button>
                     </div>
@@ -1741,12 +1769,12 @@ export function GemQuestWizard() {
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={() => goToStep(sop.steps.length - 1, -1)}
-              className="codex-btn-outline !py-2 !px-3 text-xs"
+              className="codex-btn-outline !min-h-[44px] !px-3.5 text-sm"
             >
               <ArrowLeft className="w-4 h-4" /> 回到關卡調整
             </motion.button>
-            <Link href="/checklist" className="codex-btn-outline !py-2 !px-3 text-xs">
-              <ListChecks className="w-3.5 h-3.5" /> 切換全表 SOP
+            <Link href="/checklist" className="codex-btn-outline !min-h-[44px] !px-3.5 text-sm">
+              <ListChecks className="w-4 h-4" /> 切換全表 SOP
             </Link>
           </div>
 
@@ -2131,32 +2159,32 @@ export function GemQuestWizard() {
               })}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 print:hidden">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 print:hidden">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={copyFinalReport}
-                className="codex-btn-primary min-h-11 text-sm"
+                className="codex-btn-primary min-h-[52px] text-base"
               >
-                <Copy className="w-4 h-4" />
+                <Copy className="w-5 h-5" />
                 <span>{copied ? "已複製報告！" : "複製機率與報告"}</span>
               </motion.button>
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={() => window.print()}
-                className="codex-btn-outline min-h-11 text-sm"
+                className="codex-btn-outline min-h-[52px] text-base"
               >
-                <Printer className="w-4 h-4" />
+                <Printer className="w-5 h-5" />
                 <span>列印／存 PDF</span>
               </motion.button>
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={resetAll}
-                className="codex-btn-outline min-h-11 text-sm"
+                className="codex-btn-outline min-h-[52px] text-base"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-5 h-5" />
                 <span>鑑定下一顆寶石</span>
               </motion.button>
             </div>
@@ -2165,7 +2193,7 @@ export function GemQuestWizard() {
       )}
       </AnimatePresence>
 
-      {/* 手機底部固定單手導覽條（緊貼精巧底部導覽上方、不超寬零晃動） */}
+      {/* 手機底部固定單手導覽條（精準銜接在 68px 底部主導覽正上方、50px 大按鈕好按零晃動） */}
       <AnimatePresence>
         {stage === "step" && currentStep && (
           <motion.div
@@ -2174,17 +2202,17 @@ export function GemQuestWizard() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 28, opacity: 0 }}
             transition={QUEST_SPRING}
-            className="fixed bottom-[calc(2.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-0 inset-x-0 z-30 w-full max-w-[100vw] overflow-hidden border-t px-2.5 sm:px-3 py-2 print:hidden"
+            className="fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] lg:bottom-0 inset-x-0 z-30 w-full max-w-[100vw] overflow-hidden border-t px-3 py-2.5 print:hidden"
             style={{ background: "var(--surface)", borderColor: "var(--border-strong)" }}
           >
-            <div className="max-w-3xl mx-auto flex items-center gap-2 min-w-0">
+            <div className="max-w-3xl mx-auto flex items-center gap-2.5 min-w-0">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 onClick={() => (stepIdx === 0 ? goToStart() : goToStep(stepIdx - 1, -1))}
-                className="codex-btn-outline min-h-10 sm:min-h-11 px-3 text-xs sm:text-sm shrink-0"
+                className="codex-btn-outline min-h-[50px] px-4 text-sm sm:text-base font-bold shrink-0"
               >
-                <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <ArrowLeft className="w-5 h-5 shrink-0" />
                 <span>{stepIdx === 0 ? "起點" : "上一關"}</span>
               </motion.button>
 
@@ -2193,25 +2221,25 @@ export function GemQuestWizard() {
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={() => goToStep(stepIdx + 1, 1)}
-                  className="codex-btn-primary flex-1 min-w-0 min-h-10 sm:min-h-11 px-3 text-xs sm:text-sm"
+                  className="codex-btn-primary flex-1 min-w-0 min-h-[50px] px-4 text-sm sm:text-base font-bold"
                 >
                   <span className="truncate">
                     {currentStepState === "pending"
-                      ? `先跳過 → 第 ${stepIdx + 2} 關：${sop.steps[stepIdx + 1].instrument}`
+                      ? `跳過 → 第 ${stepIdx + 2} 關：${sop.steps[stepIdx + 1].instrument}`
                       : `下一關：${sop.steps[stepIdx + 1].instrument}`}
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                  <ArrowRight className="w-5 h-5 shrink-0" />
                 </motion.button>
               ) : (
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.97 }}
                   onClick={goToVerdict}
-                  className="codex-btn-primary flex-1 min-w-0 min-h-10 sm:min-h-11 px-3 text-xs sm:text-sm"
+                  className="codex-btn-primary flex-1 min-w-0 min-h-[50px] px-4 text-sm sm:text-base font-bold"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                  <ShieldCheck className="w-5 h-5 shrink-0" />
                   <span className="truncate">查看綜合機率與補測建議</span>
-                  <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                  <ArrowRight className="w-5 h-5 shrink-0" />
                 </motion.button>
               )}
             </div>

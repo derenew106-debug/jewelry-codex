@@ -95,8 +95,8 @@ export default function InclusionsPage() {
               直接瀏覽並搜尋全庫 {lotusList.length || 2466} 張 Lotus Hyperion、AIGS、SSEF、GGTL、AGL 與 Gem-A 真實顯微實拍圖，亦可前往「拍照自動比對」以升級版 DINOv2-with-Registers 自動曝光校正深度比對。
             </p>
           </div>
-          <Link href="/analyze?tab=inclusion" className="codex-btn-primary text-xs">
-            <Camera className="w-3.5 h-3.5" />
+          <Link href="/analyze?tab=inclusion" className="codex-btn-primary text-sm">
+            <Camera className="w-5 h-5" />
             <span>上傳實拍照片自動比對（免 Key）</span>
           </Link>
         </div>
@@ -106,14 +106,14 @@ export default function InclusionsPage() {
           <button
             type="button"
             onClick={() => setMode("lotus_real")}
-            className={mode === "lotus_real" ? "codex-btn-primary text-xs" : "codex-btn-outline text-xs"}
+            className={mode === "lotus_real" ? "codex-btn-primary text-sm" : "codex-btn-outline text-sm"}
           >
             六大實驗室真實實拍庫（{lotusList.length} 張）
           </button>
           <button
             type="button"
             onClick={() => setMode("quick_guide")}
-            className={mode === "quick_guide" ? "codex-btn-primary text-xs" : "codex-btn-outline text-xs"}
+            className={mode === "quick_guide" ? "codex-btn-primary text-sm" : "codex-btn-outline text-sm"}
           >
             24 組常見處理／產地重點速查表（含鑽石／翡翠）
           </button>

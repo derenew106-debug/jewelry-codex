@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#141414"/>
+  <rect x="24" y="24" width="464" height="464" rx="88" fill="#1B1917" stroke="#D6B87A" stroke-width="8"/>
+  <!-- 大型寶石切面主圖標 -->
+  <path d="M164 114h184l62 88-154 176L102 202l62-88z" fill="#23201C" stroke="#FAF9F7" stroke-width="24" stroke-linejoin="round"/>
+  <path d="M102 202h308M212 114l-38 88 82 176 82-176-38-88" fill="none" stroke="#D6B87A" stroke-width="18" stroke-linejoin="round"/>
+  <!-- 底部儀器光譜線象徵 FTIR / 拉曼 -->
+  <path d="M84 426h84l24-38 26 56 38-72 34 62 28-28 24 20h86" fill="none" stroke="#4ADE80" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

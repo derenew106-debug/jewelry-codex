@@ -303,25 +303,25 @@ export function InlineFtirCapture({
         <button
           type="button"
           onClick={() => camRef.current?.click()}
-          className="codex-btn-primary min-h-12 text-sm"
+          className="codex-btn-primary min-h-[54px] text-base font-bold"
         >
-          <Camera className="w-5 h-5" />
+          <Camera className="w-6 h-6 shrink-0" />
           <span>直接拍 FTIR 螢幕</span>
         </button>
         <button
           type="button"
           onClick={() => albumRef.current?.click()}
-          className="codex-btn-outline min-h-12 text-sm"
+          className="codex-btn-outline min-h-[52px] text-sm sm:text-base font-bold"
         >
-          <Upload className="w-4 h-4" />
+          <Upload className="w-5 h-5 shrink-0" />
           <span>從相簿選光譜圖</span>
         </button>
         <button
           type="button"
           onClick={() => csvRef.current?.click()}
-          className="codex-btn-outline min-h-12 text-sm"
+          className="codex-btn-outline min-h-[52px] text-sm sm:text-base font-bold"
         >
-          <FileSpreadsheet className="w-4 h-4" />
+          <FileSpreadsheet className="w-5 h-5 shrink-0" />
           <span>匯入 .csv / .dpt 檔</span>
         </button>
       </div>
@@ -349,8 +349,8 @@ export function InlineFtirCapture({
               }}
               className={
                 specMode === m
-                  ? "codex-btn-primary !py-2 text-xs"
-                  : "codex-btn-outline !py-2 text-xs"
+                  ? "codex-btn-primary !min-h-[44px] !py-2 text-sm"
+                  : "codex-btn-outline !min-h-[44px] !py-2 text-sm"
               }
             >
               {label}
@@ -358,7 +358,7 @@ export function InlineFtirCapture({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
           <span className="font-bold" style={{ color: "var(--muted)" }}>
             儀器刻度：
           </span>
@@ -383,8 +383,8 @@ export function InlineFtirCapture({
                 }}
                 className={
                   active
-                    ? "codex-btn-primary !py-1 !px-2 text-xs font-mono"
-                    : "codex-btn-outline !py-1 !px-2 text-xs font-mono"
+                    ? "codex-btn-primary !min-h-[40px] !py-1.5 !px-3 text-xs sm:text-sm font-mono"
+                    : "codex-btn-outline !min-h-[40px] !py-1.5 !px-3 text-xs sm:text-sm font-mono"
                 }
               >
                 {l}→{r}
@@ -394,33 +394,33 @@ export function InlineFtirCapture({
         </div>
 
         {isUnknownMode && !photoSrc && matches.length === 0 && (
-          <div className="pt-2 border-t flex flex-wrap items-center gap-1.5 text-xs" style={{ borderColor: "var(--border)" }}>
+          <div className="pt-2.5 border-t flex flex-wrap items-center gap-2 text-xs sm:text-sm" style={{ borderColor: "var(--border)" }}>
             <span style={{ color: "var(--muted)" }}>範例快測：</span>
             <button
               type="button"
               onClick={() => loadQuickDemo("JAD-T03", "範例：翡翠 B 貨環氧", 2000, 4000, "transmittance")}
-              className="codex-btn-outline !py-1 !px-2 text-xs"
+              className="codex-btn-outline !min-h-[40px] !py-1.5 !px-3 text-xs sm:text-sm"
             >
               測翡翠 B 貨
             </button>
             <button
               type="button"
               onClick={() => loadQuickDemo("COR-T05", "範例：有燒紅寶 3309", 1500, 4000, "transmittance")}
-              className="codex-btn-outline !py-1 !px-2 text-xs"
+              className="codex-btn-outline !min-h-[40px] !py-1.5 !px-3 text-xs sm:text-sm"
             >
               測有燒剛玉
             </button>
             <button
               type="button"
               onClick={() => loadQuickDemo("DIA-T08", "範例：Type IIa 無色鑽", 1000, 4000, "transmittance")}
-              className="codex-btn-outline !py-1 !px-2 text-xs"
+              className="codex-btn-outline !min-h-[40px] !py-1.5 !px-3 text-xs sm:text-sm"
             >
               測 Type IIa 鑽石
             </button>
             <button
               type="button"
               onClick={() => loadQuickDemo("EME-T04", "範例：祖母綠環氧樹脂", 2000, 4000, "transmittance")}
-              className="codex-btn-outline !py-1 !px-2 text-xs"
+              className="codex-btn-outline !min-h-[40px] !py-1.5 !px-3 text-xs sm:text-sm"
             >
               測注膠祖母綠
             </button>
@@ -462,9 +462,9 @@ export function InlineFtirCapture({
                 setRightPt(null);
                 if (imgRef.current) redrawCanvas(imgRef.current, null, null, cropTop, cropBottom);
               }}
-              className="codex-btn-outline !py-1 !px-2 text-xs"
+              className="codex-btn-outline !min-h-[40px] !py-1.5 !px-3 text-xs sm:text-sm"
             >
-              <RotateCcw className="w-3 h-3" /> 重新點兩點
+              <RotateCcw className="w-4 h-4" /> 重新點兩點
             </button>
           </div>
           <div

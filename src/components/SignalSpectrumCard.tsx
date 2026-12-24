@@ -1341,12 +1341,12 @@ export function SignalSpectrumCard({
         background: active ? activeBg : "var(--surface)",
       }}
     >
-      {/* 卡片頂部：可能結果名稱 ＋ 勾選燈號 */}
-      <div className="px-3 py-2 flex items-start justify-between gap-2 border-b" style={{ borderColor: "var(--border)" }}>
-        <div className="min-w-0 space-y-0.5">
+      {/* 卡片頂部：可能結果名稱 ＋ 32px 大勾選燈號 */}
+      <div className="px-3.5 py-3 flex items-start justify-between gap-3 border-b" style={{ borderColor: "var(--border)" }}>
+        <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`codex-badge !text-[10px] !py-0 ${
+              className={`codex-badge !text-[11px] !py-0.5 ${
                 signal.severity === "redflag"
                   ? "codex-badge-danger"
                   : signal.severity === "warn"
@@ -1360,21 +1360,21 @@ export function SignalSpectrumCard({
               <Link
                 href={`/ftir?code=${encodeURIComponent(ftirMap.code)}`}
                 onClick={(e) => e.stopPropagation()}
-                className="text-[10px] font-mono underline inline-flex items-center gap-0.5"
+                className="text-xs font-mono underline inline-flex items-center gap-1 px-1 py-0.5"
                 style={{ color: "var(--muted)" }}
                 title="開啟全尺寸互動圖譜"
               >
-                {ftirMap.code} <ExternalLink className="w-2.5 h-2.5" />
+                {ftirMap.code} <ExternalLink className="w-3 h-3" />
               </Link>
             )}
             {plEntry && (
               <Link
                 href="/codex#pl-atlas"
                 onClick={(e) => e.stopPropagation()}
-                className="codex-badge codex-badge-info !text-[9.5px] !py-0 !px-1.5 font-mono inline-flex items-center gap-0.5 hover:opacity-80"
+                className="codex-badge codex-badge-info !text-[11px] !py-0.5 !px-2 font-mono inline-flex items-center gap-1 hover:opacity-80"
                 title={`檢視完整 PL 光譜說明（${plEntry.authoritySource}）`}
               >
-                {plEntry.code} · {plEntry.laserNm} <ExternalLink className="w-2.5 h-2.5" />
+                {plEntry.code} · {plEntry.laserNm} <ExternalLink className="w-3 h-3" />
               </Link>
             )}
             {realMeasuredBadge && (
@@ -1384,20 +1384,20 @@ export function SignalSpectrumCard({
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
                 title={realMeasuredBadge.title}
-                className="codex-badge codex-badge-success !text-[9.5px] !py-0 !px-1.5 inline-flex items-center gap-0.5 hover:opacity-80"
+                className="codex-badge codex-badge-success !text-[11px] !py-0.5 !px-2 inline-flex items-center gap-1 hover:opacity-80"
               >
-                {realMeasuredBadge.label} <ExternalLink className="w-2.5 h-2.5" />
+                {realMeasuredBadge.label} <ExternalLink className="w-3 h-3" />
               </a>
             )}
           </div>
-          <div className="font-bold text-xs sm:text-[13px] leading-snug">{signal.label}</div>
-          <div className="text-[11px] leading-tight" style={{ color: "var(--muted)" }}>
+          <div className="font-extrabold text-sm sm:text-[15px] leading-snug">{signal.label}</div>
+          <div className="text-xs sm:text-[13px] leading-snug" style={{ color: "var(--muted)" }}>
             {signal.shortDesc}
           </div>
         </div>
 
         <div
-          className="w-5 h-5 shrink-0 border flex items-center justify-center mt-0.5 transition-colors"
+          className="w-8 h-8 shrink-0 border-2 rounded-sm flex items-center justify-center mt-0.5 transition-colors"
           style={{
             borderColor: active ? activeBorder : "var(--border-strong)",
             background: active ? activeBorder : "var(--surface)",
@@ -1414,7 +1414,7 @@ export function SignalSpectrumCard({
                 transition={PILL_SPRING}
                 className="inline-flex items-center justify-center"
               >
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-5 h-5" strokeWidth={2.8} />
               </motion.span>
             )}
           </AnimatePresence>

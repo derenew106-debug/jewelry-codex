@@ -133,7 +133,7 @@ function FtirLibraryInner() {
             <button
               type="button"
               onClick={() => setOnlyMeasured((v) => !v)}
-              className={onlyMeasured ? "codex-btn-primary text-xs" : "codex-btn-outline text-xs"}
+              className={onlyMeasured ? "codex-btn-primary text-xs sm:text-sm" : "codex-btn-outline text-xs sm:text-sm"}
               title="篩選具備 Caltech 實驗室原始實測數據之光譜"
             >
               <span>Caltech 實測原檔（{Object.keys(REAL_FTIR_SPECTRA).length}）</span>
@@ -141,12 +141,12 @@ function FtirLibraryInner() {
             <button
               type="button"
               onClick={() => setViewMode(viewMode === "quad" ? "single" : "quad")}
-              className={viewMode === "quad" ? "codex-btn-primary text-xs" : "codex-btn-outline text-xs"}
+              className={viewMode === "quad" ? "codex-btn-primary text-xs sm:text-sm" : "codex-btn-outline text-xs sm:text-sm"}
             >
-              <LayoutGrid className="w-3.5 h-3.5" />
+              <LayoutGrid className="w-4 h-4" />
               <span>{viewMode === "quad" ? "返回 98 張單圖深研" : "四宮格實機並排對照"}</span>
             </button>
-            <Link href="/codex#pl-atlas" className="codex-btn-outline text-xs">
+            <Link href="/codex#pl-atlas" className="codex-btn-outline text-xs sm:text-sm">
               <span>PL 光致發光圖庫 (11) →</span>
             </Link>
             <Link href="/analyze" className="codex-btn-primary text-xs">
