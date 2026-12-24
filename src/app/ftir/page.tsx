@@ -1,10 +1,10 @@
 "use client";
 
-import React, { Suspense, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Search, AlertTriangle, ExternalLink, Layers, Sparkles, LayoutGrid, Maximize2 } from "lucide-react";
+import { Search, AlertTriangle, ExternalLink, Layers, Sparkles, LayoutGrid, Maximize2, BookOpen } from "lucide-react";
 import {
   ALL_FTIR_SPECTRA,
   FTIR_QUAD_PRESETS,
@@ -13,6 +13,8 @@ import {
 } from "@/data/ftir-all";
 import { REAL_FTIR_SPECTRA } from "@/data/real-spectra-measured";
 import { FtirChartViewer } from "@/components/FtirChartViewer";
+import { FtirRealAtlasPanel, type FtirBookPhotoEntry } from "@/components/FtirRealAtlasPanel";
+import { withBasePath } from "@/lib/asset-path";
 import { codexDb } from "@/lib/db";
 import type { FtirMode, GemCategoryId, NatureTag } from "@/types/codex";
 
@@ -33,6 +35,8 @@ function FtirLibraryInner() {
   const searchParams = useSearchParams();
   const initialGem = (searchParams.get("gem") as GemCategoryId | null) || "all";
   const initialCode = searchParams.get("code") || "DIA-T05";
+  const initialView = searchParams.get("view");
+  const initialBookNoParam = Number(searchParams.get("bookNo") || 0) || null;
 
   const [gemFilter, setGemFilter] = useState<string>(initialGem);
   const [modeFilter, setModeFilter] = useState<string>("all");
@@ -44,8 +48,31 @@ function FtirLibraryInner() {
   const [selectedCode, setSelectedCode] = useState<string>(initialCode);
   const [compareCode, setCompareCode] = useState<string>("");
   const [selectedRefId, setSelectedRefId] = useState<string>("");
-  const [viewMode, setViewMode] = useState<"single" | "quad">("single");
+  const [viewMode, setViewMode] = useState<"single" | "atlas" | "quad">(
+    initialView === "atlas" || initialBookNoParam ? "atlas" : initialView === "quad" ? "quad" : "single"
+  );
   const [quadPresetId, setQuadPresetId] = useState<string>("jadeite-quad");
+  const [atlasEntries, setAtlasEntries] = useState<FtirBookPhotoEntry[]>([]);
+  const [atlasLoading, setAtlasLoading] = useState<boolean>(true);
+  const [atlasFocusBookNo, setAtlasFocusBookNo] = useState<number | null>(initialBookNoParam);
+
+  useEffect(() => {
+    let alive = true;
+    fetch(withBasePath("/data/ftir-book-190.json"))
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data: FtirBookPhotoEntry[]) => {
+        if (alive) {
+          setAtlasEntries(Array.isArray(data) ? data : []);
+          setAtlasLoading(false);
+        }
+      })
+      .catch(() => {
+        if (alive) setAtlasLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const labRefs = useLiveQuery(
     () =>
@@ -116,6 +143,19 @@ function FtirLibraryInner() {
     };
   }, [selectedRefId, labRefs]);
 
+  const relatedAtlasForActive = useMemo(() => {
+    if (!atlasEntries.length || !activeEntry) return [];
+    const cat = activeEntry.gemCategory;
+    return atlasEntries
+      .filter((a) => {
+        if (cat === "ruby" || cat === "sapphire") {
+          return a.gemCategory === "ruby" || a.gemCategory === "sapphire";
+        }
+        return a.gemCategory === cat;
+      })
+      .slice(0, 12);
+  }, [atlasEntries, activeEntry]);
+
   return (
     <div className="space-y-5">
       {/* 頂部篩選與波數反查列 */}
@@ -123,38 +163,63 @@ function FtirLibraryInner() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-xl sm:text-2xl font-bold">
-              FTIR 紅外光譜權威對照中心（共 {ALL_FTIR_SPECTRA.length} 張｜穿透 ＋ 反射）
+              FTIR 紅外光譜權威對照中心（{ALL_FTIR_SPECTRA.length} 互動譜 ＋ {atlasEntries.length || 190} 實拍原圖）
             </h1>
             <p className="text-sm mt-0.5" style={{ color: "var(--muted)" }}>
-              預設對齊 <strong>6000 → 1000 cm⁻¹</strong>，支援雙曲線疊加、本單位實測標樣疊圖與手機翻拍透明校準
+              預設對齊 <strong>6000 → 1000 cm⁻¹</strong>，整合 <strong>190 筆實拍反射／透射原圖庫</strong>、雙圖並排、本單位標樣疊圖與波數反查
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/codex#pl-atlas" className="codex-btn-outline text-xs sm:text-sm">
+              <span>PL 光致發光圖庫 (11) →</span>
+            </Link>
+            <Link href="/analyze" className="codex-btn-primary text-xs sm:text-sm">
+              <Sparkles className="w-4 h-4" />
+              <span>翻拍／儀器檔自動比對</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* 三大圖庫模式切換（大觸控按鈕） */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button
+            type="button"
+            onClick={() => setViewMode("single")}
+            className={viewMode === "single" ? "codex-btn-primary text-sm" : "codex-btn-outline text-sm"}
+          >
+            <Layers className="w-4 h-4 shrink-0" />
+            <span>98 張互動曲線＆疊圖</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("atlas")}
+            className={viewMode === "atlas" ? "codex-btn-primary text-sm" : "codex-btn-outline text-sm"}
+          >
+            <BookOpen className="w-4 h-4 shrink-0" />
+            <span>190 筆實拍圖譜庫（可並排對比）</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("quad")}
+            className={viewMode === "quad" ? "codex-btn-primary text-sm" : "codex-btn-outline text-sm"}
+          >
+            <LayoutGrid className="w-4 h-4 shrink-0" />
+            <span>四宮格實機並排對照</span>
+          </button>
+        </div>
+
+        {viewMode === "single" && (
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setOnlyMeasured((v) => !v)}
-              className={onlyMeasured ? "codex-btn-primary text-xs sm:text-sm" : "codex-btn-outline text-xs sm:text-sm"}
+              className={onlyMeasured ? "codex-btn-primary !min-h-[40px] text-xs sm:text-sm" : "codex-btn-outline !min-h-[40px] text-xs sm:text-sm"}
               title="篩選具備 Caltech 實驗室原始實測數據之光譜"
             >
-              <span>Caltech 實測原檔（{Object.keys(REAL_FTIR_SPECTRA).length}）</span>
+              <span>僅看 Caltech 實測原檔（{Object.keys(REAL_FTIR_SPECTRA).length}）</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setViewMode(viewMode === "quad" ? "single" : "quad")}
-              className={viewMode === "quad" ? "codex-btn-primary text-xs sm:text-sm" : "codex-btn-outline text-xs sm:text-sm"}
-            >
-              <LayoutGrid className="w-4 h-4" />
-              <span>{viewMode === "quad" ? "返回 98 張單圖深研" : "四宮格實機並排對照"}</span>
-            </button>
-            <Link href="/codex#pl-atlas" className="codex-btn-outline text-xs sm:text-sm">
-              <span>PL 光致發光圖庫 (11) →</span>
-            </Link>
-            <Link href="/analyze" className="codex-btn-primary text-xs">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>翻拍／儀器檔自動比對（免 Key）</span>
-            </Link>
           </div>
-        </div>
+        )}
 
         {/* 波數反查引擎 */}
         <div className="codex-panel p-3 flex flex-col sm:flex-row gap-2 sm:items-center">
@@ -239,8 +304,20 @@ function FtirLibraryInner() {
         </div>
       </section>
 
-      {/* 四宮格並排對照模式（還原實驗室四圖同時檢視） */}
-      {viewMode === "quad" ? (
+      {/* 190 筆實拍原圖庫模式（支援波數反查、8 章分類、雙圖並排與實機拍照肉眼對照） */}
+      {viewMode === "atlas" ? (
+        <FtirRealAtlasPanel
+          key={atlasFocusBookNo ?? "default"}
+          entries={atlasEntries}
+          loading={atlasLoading}
+          gemFilter={gemFilter}
+          modeFilter={modeFilter}
+          natureFilter={natureFilter}
+          keyword={keyword}
+          queriedWavenumbers={queriedWavenumbers}
+          initialBookNo={atlasFocusBookNo}
+        />
+      ) : viewMode === "quad" ? (
         <section className="space-y-4">
           <div className="codex-card p-4 flex flex-wrap items-center gap-2">
             <span className="text-sm font-bold mr-1">切換經典四宮格對照組：</span>
@@ -469,6 +546,66 @@ function FtirLibraryInner() {
                 {activeEntry.antiOversightWarning}
               </p>
             </div>
+
+            {/* 同品項實拍圖譜快捷對照（連動 190 筆實拍圖譜庫） */}
+            {relatedAtlasForActive.length > 0 && (
+              <div className="pt-3 border-t space-y-2.5" style={{ borderColor: "var(--border)" }}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
+                    <BookOpen className="w-4 h-4" />
+                    <span>同品項實拍原圖對照（來自 190 筆實拍圖譜庫，共 {relatedAtlasForActive.length} 筆）</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAtlasFocusBookNo(relatedAtlasForActive[0].bookNo);
+                      setViewMode("atlas");
+                    }}
+                    className="text-xs font-bold underline cursor-pointer"
+                  >
+                    展開全部實拍對比 →
+                  </button>
+                </div>
+                <div className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                  {relatedAtlasForActive.map((a) => {
+                    const anm = NATURE_META[a.nature];
+                    return (
+                      <button
+                        key={a.code}
+                        type="button"
+                        onClick={() => {
+                          setAtlasFocusBookNo(a.bookNo);
+                          setViewMode("atlas");
+                        }}
+                        className="w-36 shrink-0 border text-left overflow-hidden flex flex-col cursor-pointer hover:opacity-90"
+                        style={{ borderColor: "var(--border-strong)", background: "var(--surface)" }}
+                      >
+                        <div className="h-24 bg-neutral-100 dark:bg-neutral-900 overflow-hidden">
+                          <img
+                            src={withBasePath(a.photoPath)}
+                            alt={`${a.code} ${a.gemName}`}
+                            loading="lazy"
+                            className="w-full h-full object-cover object-top"
+                          />
+                        </div>
+                        <div className="p-2 space-y-0.5">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="font-mono font-bold text-[10.5px]">{a.code}</span>
+                            <span className={`codex-badge !text-[9.5px] !py-0 !px-1 ${anm.badgeClass}`}>
+                              {anm.label}
+                            </span>
+                          </div>
+                          <div className="font-bold text-xs truncate">{a.gemName}</div>
+                          <div className="text-[10.5px] truncate" style={{ color: "var(--muted)" }}>
+                            {a.treatmentLabel}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* 權威出處與快捷連結 */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-xs" style={{ borderColor: "var(--border)" }}>

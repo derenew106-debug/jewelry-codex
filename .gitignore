@@ -19,3 +19,4 @@ scripts/*.tmp
 scripts/*-cache/
 scripts/master-catalog.json
 scripts/blind-test-*.json
+FTIR圖譜.zip

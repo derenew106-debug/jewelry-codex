@@ -21,7 +21,7 @@ import { loadCodexSettings, saveCodexSettings } from "@/lib/settings";
 
 const DESKTOP_NAV_ITEMS = [
   { href: "/", label: "破關鑑定", icon: Compass },
-  { href: "/ftir", label: "FTIR 圖庫 (98)", icon: Activity },
+  { href: "/ftir", label: "FTIR 圖庫 (98+190)", icon: Activity },
   { href: "/analyze", label: "拍譜＆顯微", icon: Camera },
   { href: "/inclusions", label: "包裹體圖鑑", icon: Microscope },
   { href: "/checklist", label: "全表 SOP", icon: ShieldCheck },
