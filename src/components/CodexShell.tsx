@@ -164,10 +164,10 @@ export function CodexShell({ children }: { children: React.ReactNode }) {
           borderColor: "var(--border)",
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 h-[52px] flex items-center justify-between gap-2">
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-4 h-[52px] flex items-center justify-between gap-2">
           <a
             href={portalReturnUrl || "https://derenew106-debug.github.io/luxury-price-tracker/portal/"}
-            className="codex-btn-outline !min-h-0 !px-2.5 !py-1.5 text-[13px] font-semibold shrink-0"
+            className="codex-btn-outline !min-h-[36px] !px-2.5 !py-1.5 text-[13px] font-semibold shrink-0"
             title="返回選單"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -177,7 +177,7 @@ export function CodexShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={toggleTheme}
-            className="codex-btn-outline !min-h-0 !px-2.5 !py-1.5 text-[13px] font-semibold shrink-0"
+            className="codex-btn-outline !min-h-[36px] !px-2.5 !py-1.5 text-[13px] font-semibold shrink-0"
             title="切換深色／淺色模式"
             aria-label="切換深色或淺色模式"
           >

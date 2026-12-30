@@ -755,7 +755,7 @@ function OfflineCompareWorkbenchInner() {
                 </div>
               </aside>
 
-              <section className="lg:col-span-7 codex-card p-4 sm:p-5 space-y-4">
+              <section className="order-1 lg:order-2 lg:col-span-7 codex-card p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="text-xs font-mono font-bold" style={{ color: "var(--muted)" }}>
