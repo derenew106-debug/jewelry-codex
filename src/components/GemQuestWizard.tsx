@@ -703,9 +703,6 @@ export function GemQuestWizard() {
           {/* 頂部精簡品牌導言（節省首屏垂直高度，把版面留給大按鈕與大圖示寶石卡） */}
           <section className="codex-card p-3.5 sm:p-5 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="codex-badge codex-badge-success !text-xs">
-                手機單手破關 · 免 API Key
-              </span>
               <Link
                 href="/codex"
                 className="text-xs sm:text-sm font-bold underline py-1 px-1"
@@ -717,9 +714,6 @@ export function GemQuestWizard() {
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
               開始珠寶防漏破關鑑定
             </h1>
-            <p className="text-xs sm:text-sm leading-relaxed" style={{ color: "var(--text-soft)" }}>
-              選好分店與寶石，系統只顯示本店現有儀器並一步步防漏檢核；不確定品項可直接拍 <strong>FTIR</strong> 定種。
-            </p>
           </section>
 
           {/* 分店設備配置選擇器（延吉店 / 吉林店 / 台中店） */}
@@ -795,9 +789,6 @@ export function GemQuestWizard() {
               <h2 className="text-base sm:text-lg font-extrabold">
                 不確定品項？拍 FTIR 圖譜幫我判斷
               </h2>
-              <p className="text-xs sm:text-sm leading-relaxed" style={{ color: "var(--text-soft)" }}>
-                拍下 FTIR 螢幕（或匯入 .csv/.dpt），立刻比對 98 張標準譜並自動帶入該寶石的破關 SOP。
-              </p>
             </div>
             <motion.button
               type="button"
@@ -963,9 +954,6 @@ export function GemQuestWizard() {
               <h1 className="text-lg sm:text-xl font-bold mt-0.5">
                 拍攝 FTIR 儀器螢幕，協助判斷最可能品項
               </h1>
-              <p className="text-xs sm:text-sm mt-1" style={{ color: "var(--text-soft)" }}>
-                拍完照後在圖上點「左刻度」與「右刻度」兩點，系統會立即比對並列出最可能寶石與處理徵兆，點選任一候選即可直接進入專屬破關！
-              </p>
             </div>
 
             <InlineFtirCapture
@@ -1594,9 +1582,6 @@ export function GemQuestWizard() {
                   {/* === 主角區：直接對照點選標準圖譜結果卡片（點選後自動進入下一關） === */}
                   {quickMetas.length > 0 && (
                     <div className="space-y-2.5">
-                      <div className="text-xs sm:text-sm font-bold">
-                        對照您的儀器畫面，直接點選最相符的結果（點選後將自動前往下一關；取消勾選會留在原關）：
-                      </div>
                       <div className="grid grid-cols-1 gap-3">
                         {quickMetas.map((meta) => (
                           <SignalSpectrumCard
@@ -1870,9 +1855,6 @@ export function GemQuestWizard() {
                 style={{ borderColor: "var(--border-strong)" }}
               >
                 <div className="font-bold text-sm">尚無任何實測儀器數據</div>
-                <p className="text-xs" style={{ color: "var(--muted)" }}>
-                  為避免誤導鑑定師，系統在未取得任何實測結果前絕不亂給預設機率。請先完成第 1 關檢測或拍攝 FTIR／顯微照！
-                </p>
                 <button
                   type="button"
                   onClick={() => goToStep(0, -1)}

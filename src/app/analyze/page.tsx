@@ -390,9 +390,6 @@ function OfflineCompareWorkbenchInner() {
             <h1 className="text-xl sm:text-2xl font-bold">
               光譜自動比對 ＆ 顯微包裹體自動判讀工作台
             </h1>
-            <p className="text-sm mt-0.5" style={{ color: "var(--muted)" }}>
-              所有分店鑑定師點開即用、零金鑰成本：支援翻拍光譜自動抽曲線、儀器檔抓峰，以及顯微照片上傳後「結合寶石品項與前段儀器狀態」自動排行最可能選項！
-            </p>
           </div>
           {stepIdParam && (
             <Link href="/checklist" className="codex-btn-outline text-xs">
@@ -637,9 +634,6 @@ function OfflineCompareWorkbenchInner() {
                 ) : (
                   <div className="border border-dashed p-6 text-center space-y-2" style={{ borderColor: "var(--border-strong)" }}>
                     <div className="text-sm font-bold">上傳一張儀器螢幕照或電腦截圖</div>
-                    <p className="text-xs" style={{ color: "var(--muted)" }}>
-                      上傳照片 → 點左刻度（如 4000）→ 點右刻度（如 2000）→ 0.1 秒抽出曲線跟 364 筆光譜（含 190 張實拍圖譜）比對，還可一鍵把比對結果帶進一路檢核與顯微包裹體判讀！
-                    </p>
                   </div>
                 )}
               </div>
