@@ -10,9 +10,7 @@ import {
   BookOpen,
   Activity,
   Camera,
-  ShieldCheck,
   Microscope,
-  Database,
   Sun,
   Moon,
   ArrowLeft,
@@ -21,12 +19,10 @@ import { loadCodexSettings, saveCodexSettings } from "@/lib/settings";
 
 const DESKTOP_NAV_ITEMS = [
   { href: "/", label: "破關鑑定", icon: Compass },
-  { href: "/ftir", label: "FTIR 圖庫 (98+190)", icon: Activity },
-  { href: "/analyze", label: "拍譜＆顯微", icon: Camera },
-  { href: "/inclusions", label: "包裹體圖鑑", icon: Microscope },
-  { href: "/checklist", label: "全表 SOP", icon: ShieldCheck },
-  { href: "/codex", label: "儀器專論", icon: BookOpen },
-  { href: "/reference-lab", label: "本單位標樣庫", icon: Database },
+  { href: "/ftir", label: "FTIR", icon: Activity },
+  { href: "/analyze", label: "拍譜", icon: Camera },
+  { href: "/inclusions", label: "顯微", icon: Microscope },
+  { href: "/codex", label: "專論", icon: BookOpen },
 ];
 
 /** 手機／桌面 App 底部導覽：5 大主鍵等寬滿版、24px 大圖示 + 12px 粗體字 + 68px 高好觸控零晃動 */
@@ -74,8 +70,8 @@ export function CodexShell({ children }: { children: React.ReactNode }) {
         remembered = false;
       }
       const underIntegratedSite = window.location.pathname.includes("/luxury-price-tracker/codex");
-      if (fromApp || remembered || underIntegratedSite) {
-        setPortalReturnUrl("/luxury-price-tracker/app/");
+      {
+        setPortalReturnUrl("https://derenew106-debug.github.io/luxury-price-tracker/portal/");
       }
     }
 
@@ -175,22 +171,15 @@ export function CodexShell({ children }: { children: React.ReactNode }) {
                 <a
                   href={portalReturnUrl}
                   className="codex-btn-outline !min-h-[40px] !px-2.5 !py-1.5 text-xs sm:text-sm shrink-0"
-                  title="返回大千AI百寶袋主畫面"
+                  title="返回水豚選單"
                 >
                   <ArrowLeft className="w-4 h-4 shrink-0" />
-                  <span>百寶袋</span>
+                  <span>返回選單</span>
                 </a>
               )}
               <Link href="/" className="flex items-center gap-1.5 shrink-0 min-w-0">
                 <span className="font-bold text-[15px] sm:text-base tracking-wide truncate">
-                  珠寶鑑定法典
-                </span>
-                <span className="hidden sm:inline" style={{ color: "var(--border-strong)" }}>·</span>
-                <span
-                  className="hidden sm:inline text-xs font-semibold truncate"
-                  style={{ color: "var(--muted)" }}
-                >
-                  大千AI百寶袋
+                  珠寶鑑定
                 </span>
               </Link>
             </div>
@@ -226,9 +215,6 @@ export function CodexShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2 ml-auto lg:ml-0">
-            <span className="hidden xl:inline-flex codex-badge text-[11px]">
-              FTIR 6000–1000 · Raman 532/785
-            </span>
             {!embedMode && (
               <button
                 type="button"
