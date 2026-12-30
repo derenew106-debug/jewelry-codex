@@ -22,6 +22,7 @@ import {
 import { ALL_FTIR_SPECTRA, generateSyntheticFtirCurve } from "@/data/ftir-all";
 import { rankUnknownGemFromFtir, type UnknownGemCandidate } from "@/lib/quest-verdict-engine";
 import { FtirChartViewer } from "@/components/FtirChartViewer";
+import { withBasePath } from "@/lib/asset-path";
 import type { GemCategoryId } from "@/types/codex";
 
 interface InlineFtirCaptureProps {
@@ -665,8 +666,11 @@ export function InlineFtirCapture({
                         className="w-full text-left flex items-center justify-between gap-2 cursor-pointer"
                       >
                         <div className="min-w-0">
-                          <div className="text-xs font-mono font-bold">
-                            #{i + 1} {m.entry.code} · {m.entry.treatmentLabel}
+                          <div className="text-xs font-mono font-bold flex items-center gap-1.5 flex-wrap">
+                            <span>#{i + 1} {m.entry.code} · {m.entry.treatmentLabel}</span>
+                            {m.entry.sourceKind === "book190" && (
+                              <span className="codex-badge codex-badge-info !text-[10px] !py-0">實拍圖譜</span>
+                            )}
                           </div>
                           <div className="text-sm font-bold truncate">{m.entry.title}</div>
                         </div>
@@ -701,15 +705,37 @@ export function InlineFtirCapture({
           )}
 
           {/* 實時疊圖 */}
-          <div className="codex-panel p-2.5 sm:p-3 space-y-1.5">
+          <div className="codex-panel p-2.5 sm:p-3 space-y-2">
             <div className="text-[11px] font-mono font-bold" style={{ color: "var(--muted)" }}>
-              藍線＝實測曲線 ｜ 實線＝法典標準 {activeMatch.entry.code}（{activeMatch.entry.title}）
+              藍線＝實測曲線 ｜ 實線＝{activeMatch.entry.sourceKind === "book190" ? "190筆實拍圖譜" : "法典標準"} {activeMatch.entry.code}（{activeMatch.entry.title}）
             </div>
             <FtirChartViewer
               primary={activeMatch.entry}
               customCurve={userCurve}
               forcedRange={rangeBounds}
             />
+            {activeMatch.entry.photoPath && (
+              <div className="pt-2 border-t space-y-1.5" style={{ borderColor: "var(--border)" }}>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold">📖 實拍原書圖譜（{activeMatch.entry.authoritySource}）</span>
+                  <a
+                    href={withBasePath(activeMatch.entry.photoPath)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline font-semibold"
+                  >
+                    另開大圖 ↗
+                  </a>
+                </div>
+                <div className="overflow-hidden border bg-white" style={{ borderColor: "var(--border)" }}>
+                  <img
+                    src={withBasePath(activeMatch.entry.photoPath)}
+                    alt={activeMatch.entry.title}
+                    className="w-full max-h-[260px] object-contain mx-auto"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

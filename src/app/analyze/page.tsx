@@ -38,6 +38,7 @@ import {
 } from "@/lib/case-session";
 import { FtirChartViewer } from "@/components/FtirChartViewer";
 import { InclusionAutoMatcher } from "@/components/InclusionAutoMatcher";
+import { withBasePath } from "@/lib/asset-path";
 import type { GemCategoryId } from "@/types/codex";
 
 type WorkbenchTab = "photo_calibrate" | "csv_auto" | "inclusion_visual";
@@ -473,7 +474,7 @@ function OfflineCompareWorkbenchInner() {
               </div>
               <div>
                 <label className="block text-xs font-bold mb-1" style={{ color: "var(--muted)" }}>
-                  比對寶石範圍（預設全 98 張自動找）
+                  比對寶石範圍（預設全 364 筆自動找）
                 </label>
                 <select
                   value={gemFilter}
@@ -483,7 +484,7 @@ function OfflineCompareWorkbenchInner() {
                   }}
                   className="codex-select text-sm"
                 >
-                  <option value="all">全法典 98 張自動比對</option>
+                  <option value="all">全部 364 筆自動比對（含 190 張實拍圖譜）</option>
                   {(Object.keys(GEM_CATEGORY_LABELS) as GemCategoryId[]).map((k) => (
                     <option key={k} value={k}>
                       {GEM_CATEGORY_LABELS[k]}
@@ -637,7 +638,7 @@ function OfflineCompareWorkbenchInner() {
                   <div className="border border-dashed p-6 text-center space-y-2" style={{ borderColor: "var(--border-strong)" }}>
                     <div className="text-sm font-bold">上傳一張儀器螢幕照或電腦截圖</div>
                     <p className="text-xs" style={{ color: "var(--muted)" }}>
-                      上傳照片 → 點左刻度（如 4000）→ 點右刻度（如 2000）→ 0.1 秒抽出曲線跟 98 張法典比對，還可一鍵把比對結果帶進一路檢核與顯微包裹體判讀！
+                      上傳照片 → 點左刻度（如 4000）→ 點右刻度（如 2000）→ 0.1 秒抽出曲線跟 364 筆光譜（含 190 張實拍圖譜）比對，還可一鍵把比對結果帶進一路檢核與顯微包裹體判讀！
                     </p>
                   </div>
                 )}
@@ -724,9 +725,12 @@ function OfflineCompareWorkbenchInner() {
                         }}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-mono font-bold text-xs">#{idx + 1} {m.entry.code}</span>
                             <span className="codex-badge !text-[11px] !py-0">{m.entry.gemName}</span>
+                            {m.entry.sourceKind === "book190" && (
+                              <span className="codex-badge codex-badge-info !text-[10.5px] !py-0">實拍圖譜</span>
+                            )}
                           </div>
                           <span
                             className={`codex-badge font-mono font-bold ${
@@ -742,8 +746,8 @@ function OfflineCompareWorkbenchInner() {
                         </div>
                         <div className="font-bold text-sm">{m.entry.title}</div>
                         <div className="text-xs" style={{ color: "var(--muted)" }}>
-                          {m.entry.treatmentLabel} ｜ 波形相關 r={m.correlation}
-                          {m.matchedWavenumbers.length > 0 && ` ｜ 命中波數：${m.matchedWavenumbers.join(", ")}`}
+                          {m.entry.treatmentLabel} ｜ 峰餘弦={m.peakCosine ?? "-"} ｜ F1={m.peakScore} ｜ r={m.correlation}
+                          {m.matchedWavenumbers.length > 0 && ` ｜ 命中：${m.matchedWavenumbers.join(", ")}`}
                         </div>
                       </button>
                     );
@@ -755,7 +759,7 @@ function OfflineCompareWorkbenchInner() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <div className="text-xs font-mono font-bold" style={{ color: "var(--muted)" }}>
-                      藍線＝您上傳／抽取的曲線 ｜ 實線＝法典權威標準 {activeMatchEntry.code}
+                      藍線＝您上傳／抽取的曲線 ｜ 實線＝{activeMatchEntry.sourceKind === "book190" ? "190筆實拍圖譜" : "法典權威標準"} {activeMatchEntry.code}
                     </div>
                     <h2 className="text-lg font-bold mt-0.5">{activeMatchEntry.title}</h2>
                   </div>
@@ -767,11 +771,37 @@ function OfflineCompareWorkbenchInner() {
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" /> 同步此結果至本案（帶入包裹體判讀）
                     </button>
-                    <Link href={`/ftir?code=${activeMatchEntry.code}`} className="codex-btn-outline text-xs">
-                      <Activity className="w-3.5 h-3.5" /> 單圖深研
+                    <Link
+                      href={activeMatchEntry.bookNo ? `/ftir?bookNo=${activeMatchEntry.bookNo}` : `/ftir?code=${activeMatchEntry.code}`}
+                      className="codex-btn-outline text-xs"
+                    >
+                      <Activity className="w-3.5 h-3.5" /> {activeMatchEntry.bookNo ? "開啟實拍原圖" : "單圖深研"}
                     </Link>
                   </div>
                 </div>
+
+                {activeMatchEntry.photoPath && (
+                  <div className="p-3 border space-y-2" style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}>
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-bold">📖 實拍原書圖譜對照（{activeMatchEntry.authoritySource}）</span>
+                      <a
+                        href={withBasePath(activeMatchEntry.photoPath)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline font-semibold"
+                      >
+                        另開大圖 ↗
+                      </a>
+                    </div>
+                    <div className="overflow-hidden border bg-white" style={{ borderColor: "var(--border)" }}>
+                      <img
+                        src={withBasePath(activeMatchEntry.photoPath)}
+                        alt={activeMatchEntry.title}
+                        className="w-full max-h-[340px] object-contain mx-auto"
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {syncNotice && (
                   <div

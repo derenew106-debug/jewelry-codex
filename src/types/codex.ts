@@ -55,6 +55,14 @@ export interface FtirSpectrumEntry {
   authoritySource: string;
   /** 對應權威參考網址 */
   sourceUrl: string;
+  /** 實拍圖譜照片路徑（如 /data/ftir-book-photos/001.webp） */
+  photoPath?: string;
+  /** 190 筆實拍圖譜書中編號 (1–190) */
+  bookNo?: number;
+  /** 資料來源類型 */
+  sourceKind?: "codex" | "book190";
+  /** 寶石常規參數備註 */
+  gemParams?: string;
 }
 
 export interface InstrumentProfile {
