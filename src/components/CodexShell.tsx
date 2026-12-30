@@ -158,87 +158,81 @@ export function CodexShell({ children }: { children: React.ReactNode }) {
     <MotionConfig reducedMotion="user">
     <div className="min-h-dvh w-full max-w-full overflow-x-clip flex flex-col">
       <header
-        className={`${embedMode ? "hidden lg:block" : "block"} sticky top-0 z-40 w-full max-w-full overflow-x-clip border-b backdrop-blur-sm safe-pt`}
+        className={`${embedMode ? "hidden" : "block"} sticky top-0 z-40 w-full max-w-full overflow-x-clip border-b backdrop-blur-sm safe-pt`}
         style={{
           background: "var(--header-bg)",
           borderColor: "var(--border)",
         }}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 h-14 flex items-center justify-between gap-2 sm:gap-3">
-          {!embedMode && (
-            <div className="flex items-center gap-2 min-w-0">
-              {portalReturnUrl && (
-                <a
-                  href={portalReturnUrl}
-                  className="codex-btn-outline !min-h-[40px] !px-2.5 !py-1.5 text-xs sm:text-sm shrink-0"
-                  title="返回水豚選單"
-                >
-                  <ArrowLeft className="w-4 h-4 shrink-0" />
-                  <span>返回選單</span>
-                </a>
-              )}
-              <Link href="/" className="flex items-center gap-1.5 shrink-0 min-w-0">
-                <span className="font-bold text-[15px] sm:text-base tracking-wide truncate">
-                  珠寶鑑定
-                </span>
-              </Link>
-            </div>
-          )}
+        <div className="max-w-7xl mx-auto px-4 h-[52px] flex items-center justify-between gap-2">
+          <a
+            href={portalReturnUrl || "https://derenew106-debug.github.io/luxury-price-tracker/portal/"}
+            className="codex-btn-outline !min-h-0 !px-2.5 !py-1.5 text-[13px] font-semibold shrink-0"
+            title="返回選單"
+          >
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span>返回選單</span>
+          </a>
 
-          <nav className="hidden lg:flex items-center gap-1 h-14">
-            {DESKTOP_NAV_ITEMS.map((item) => {
-              const active =
-                item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="relative flex items-center gap-1.5 px-3 h-full text-sm font-semibold transition-colors whitespace-nowrap"
-                  style={{
-                    color: active ? "var(--text)" : "var(--muted)",
-                  }}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                  {active && (
-                    <motion.span
-                      layoutId="desktop-nav-underline"
-                      transition={PILL_SPRING}
-                      className="absolute bottom-0 inset-x-1 h-[2px]"
-                      style={{ background: "var(--text)" }}
-                    />
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2 ml-auto lg:ml-0">
-            {!embedMode && (
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="codex-btn-outline !min-h-[40px] !min-w-[40px] !px-2.5 !py-1.5 text-xs sm:text-sm"
-                title="切換暖白／深墨主題"
-                aria-label="切換暖白或深墨主題"
-              >
-                {theme === "dark" ? (
-                  <>
-                    <Sun className="w-5 h-5" />
-                    <span className="hidden sm:inline">暖白</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon className="w-5 h-5" />
-                    <span className="hidden sm:inline">深墨</span>
-                  </>
-                )}
-              </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="codex-btn-outline !min-h-0 !px-2.5 !py-1.5 text-[13px] font-semibold shrink-0"
+            title="切換深色／淺色模式"
+            aria-label="切換深色或淺色模式"
+          >
+            {theme === "dark" ? (
+              <>
+                <Sun className="w-4 h-4 shrink-0" />
+                <span>淺色模式</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-4 h-4 shrink-0" />
+                <span>深色模式</span>
+              </>
             )}
-          </div>
+          </button>
         </div>
       </header>
+
+      <nav
+        className="hidden lg:block sticky top-[52px] z-30 w-full border-b"
+        style={{
+          background: "var(--surface)",
+          borderColor: "var(--border)",
+        }}
+        aria-label="珠寶鑑定功能分頁"
+      >
+        <div className="max-w-7xl mx-auto px-4 flex items-center gap-1 h-11">
+          {DESKTOP_NAV_ITEMS.map((item) => {
+            const active =
+              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="relative flex items-center gap-1.5 px-3 h-full text-sm font-semibold transition-colors whitespace-nowrap"
+                style={{
+                  color: active ? "var(--text)" : "var(--muted)",
+                }}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{item.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="desktop-nav-underline"
+                    transition={PILL_SPRING}
+                    className="absolute bottom-0 inset-x-1 h-[2px]"
+                    style={{ background: "var(--text)" }}
+                  />
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
 
       <main className="flex-1 max-w-7xl w-full min-w-0 mx-auto px-3 sm:px-5 pt-3.5 sm:pt-5 pb-28 lg:pb-12 overflow-x-clip">
         {children}
